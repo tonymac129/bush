@@ -2,6 +2,7 @@ use std::{
     collections::HashMap,
     env, fs,
     io::{self, Write},
+    os::unix::fs::PermissionsExt,
 };
 
 fn main() {
@@ -32,12 +33,9 @@ fn main() {
                 } else {
                     let mut res = String::from(": not found");
                     'search: for dir in &paths {
-                        let Ok(entries) = fs::read_dir(dir) else {
-                            continue;
-                        };
-                        for entry in entries {
-                            let entry = entry.unwrap();
-                            if entry.file_name().to_str() == Some(command[1]) {
+                        let path = format!("{dir}/{}", command[1]);
+                        if let Ok(data) = fs::metadata(path) {
+                            if data.is_file() && data.permissions().mode() & 0o111 != 0 {
                                 res = format!(" is {dir}/{}", command[1]);
                                 break 'search;
                             }
