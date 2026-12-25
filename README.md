@@ -1,35 +1,24 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/5d0ba663-78ec-4a4e-a883-dc434c537d84)](https://app.codecrafters.io/users/tonymac129?r=2qF)
+# bush Shell
 
-This is a starting point for Rust solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+![Bush](https://img.shields.io/badge/Bush-111111?style=for-the-badge&logo=gnubash&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-B7410E?style=for-the-badge&logo=rust&logoColor=white)
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+bush (**bu**llet **sh**ell) is a fast and simple terminal command line shell for interacting with Linux and Unix systems! It currently supports basic builtin features like `echo`, `type`, and `exit`, as well as the ability to execute commands/executables in your `$PATH`.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Get Started
 
-# Passing the first stage
+To try out bush on your system, simply follow these steps:
 
-The entry point for your `shell` implementation is in `src/main.rs`. Study and
-uncomment the relevant code, then run the command below to execute the tests on
-our servers:
+1. Clone this repository: `git clone https://github.com/tonymac129/bush.git && cd bush`
+2. Change the run script permissions: `chmod +x bush.sh`
+3. Make sure you have the Rust toolchain installed, and run the script: `./bush.sh`
+4. You're now running the bush shell! Use the table below to find out more about its features
 
-```sh
-codecrafters submit
-```
+## Commands
 
-Time to move on to the next stage!
-
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `cargo (1.96)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+| Command            | Usage                                                       |
+| :----------------- | :---------------------------------------------------------- |
+| echo `[args]`      | Prints out `[args]` in the terminal                         |
+| type `command`     | Prints whether `command` is builtin, executable, or unknown |
+| `program` `[args]` | Executes `program` found in `$PATH` and passes the `[args]` |
+| exit               | Quits the current shell session                             |
