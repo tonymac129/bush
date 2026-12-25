@@ -3,6 +3,7 @@ use std::{
     env, fs,
     io::{self, Write},
     os::unix::fs::PermissionsExt,
+    process::Command,
 };
 
 fn main() {
@@ -15,7 +16,7 @@ fn main() {
         io::stdout().flush().unwrap();
         let mut input = String::new();
         io::stdin().read_line(&mut input).unwrap();
-        input = input.trim().to_lowercase();
+        input = input.trim().to_string();
         let command: Vec<&str> = input.split(" ").collect();
         match command[0] {
             "echo" => {
@@ -32,20 +33,39 @@ fn main() {
                     " is a shell builtin".to_string()
                 } else {
                     let mut res = String::from(": not found");
-                    'search: for dir in &paths {
-                        let path = format!("{dir}/{}", command[1]);
-                        if let Ok(data) = fs::metadata(path) {
-                            if data.is_file() && data.permissions().mode() & 0o111 != 0 {
-                                res = format!(" is {dir}/{}", command[1]);
-                                break 'search;
-                            }
-                        }
-                    }
+                    res = if let Some(s) = is_executable(command[1], &paths) {
+                        " is ".to_string() + &s.1
+                    } else {
+                        res
+                    };
                     res
                 }
             ),
             "exit" => break,
-            _ => println!("{}: command not found", command[0]),
+            _ => {
+                if let Some(program) = is_executable(command[0], &paths) {
+                    Command::new(program.0)
+                        .args(command[1..command.len()].iter())
+                        .status()
+                        .expect("failed to run program");
+                } else {
+                    println!("{}: command not found", command[0]);
+                }
+            }
         }
     }
+}
+
+fn is_executable(program: &str, paths: &Vec<&str>) -> Option<(String, String)> {
+    let mut res = (String::new(), String::new());
+    'search: for dir in paths {
+        let path = format!("{dir}/{}", program);
+        if let Ok(data) = fs::metadata(path) {
+            if data.is_file() && data.permissions().mode() & 0o111 != 0 {
+                res = (program.to_string(), format!("{dir}/{}", program));
+                break 'search;
+            }
+        }
+    }
+    if res.0.len() > 0 { Some(res) } else { None }
 }
