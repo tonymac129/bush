@@ -18,8 +18,8 @@ fn main() {
         let mut input = String::new();
         io::stdin().read_line(&mut input).unwrap();
         input = input.trim().to_string();
-        let command: Vec<&str> = input.split(" ").collect();
-        match command[0] {
+        let command: Vec<String> = parse_command(&input);
+        match command[0].as_str() {
             "echo" => {
                 let mut res = command[1].to_string();
                 for i in 2..command.len() {
@@ -30,11 +30,11 @@ fn main() {
             "type" => println!(
                 "{}{}",
                 command[1],
-                if commands.get(command[1]).is_some() {
+                if commands.get(command[1].as_str()).is_some() {
                     " is a shell builtin".to_string()
                 } else {
                     let mut res = String::from(": not found");
-                    res = if let Some(s) = is_executable(command[1], &paths) {
+                    res = if let Some(s) = is_executable(&command[1], &paths) {
                         " is ".to_string() + &s.1
                     } else {
                         res
@@ -49,7 +49,7 @@ fn main() {
             },
             "exit" => break,
             _ => {
-                if let Some(program) = is_executable(command[0], &paths) {
+                if let Some(program) = is_executable(&command[0], &paths) {
                     Command::new(program.0)
                         .args(command[1..command.len()].iter())
                         .status()
@@ -74,4 +74,29 @@ fn is_executable(program: &str, paths: &Vec<&str>) -> Option<(String, String)> {
         }
     }
     if res.0.len() > 0 { Some(res) } else { None }
+}
+
+fn parse_command(input: &String) -> Vec<String> {
+    let command: String = input.trim().replace("''", "");
+    let mut res: Vec<String> = Vec::new();
+    let mut quote = false;
+    let mut word = String::new();
+    command.split("").for_each(|c| {
+        if c == "'" {
+            quote = !quote;
+            if quote && word.len() > 0 {
+                res.push(word.clone());
+                word = String::new();
+            }
+        } else if c == " " && !quote && word.len() > 0 {
+            res.push(word.clone());
+            word = String::new();
+        } else if c != " " || quote {
+            word += c;
+        }
+    });
+    if word.len() > 0 {
+        res.push(word);
+    }
+    res
 }
