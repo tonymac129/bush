@@ -77,13 +77,15 @@ fn is_executable(program: &str, paths: &Vec<&str>) -> Option<(String, String)> {
 }
 
 fn parse_command(input: &String) -> Vec<String> {
-    let command: String = input.trim().replace("''", "");
+    let command: String = input.trim().replace("''", "").replace("\"\"", "");
     let mut res: Vec<String> = Vec::new();
     let mut quote = false;
+    let mut dbl = false;
     let mut word = String::new();
     command.split("").for_each(|c| {
-        if c == "'" {
+        if (c == "'" && !dbl) || (c == "\"" && (!quote || dbl)) {
             quote = !quote;
+            dbl = c == "\"";
             if quote && word.len() > 0 {
                 res.push(word.clone());
                 word = String::new();
