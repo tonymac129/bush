@@ -7,7 +7,7 @@ use std::{
 };
 
 fn main() {
-    let commands = HashMap::from([("echo", 1), ("type", 1), ("exit", 1)]);
+    let commands = HashMap::from([("echo", 1), ("type", 1), ("exit", 1), ("pwd", 1), ("cd", 1)]);
     let paths = env::var("PATH").unwrap();
     let paths: Vec<&str> = paths.split(":").collect();
 
@@ -41,6 +41,11 @@ fn main() {
                     res
                 }
             ),
+            "pwd" => println!("{}", env::current_dir().unwrap().display().to_string()),
+            "cd" => match env::set_current_dir(command[1]) {
+                Ok(_) => (),
+                Err(_) => println!("cd: {}: No such file or directory", command[1]),
+            },
             "exit" => break,
             _ => {
                 if let Some(program) = is_executable(command[0], &paths) {
