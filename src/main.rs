@@ -9,6 +9,7 @@ use std::{
 fn main() {
     let commands = HashMap::from([("echo", 1), ("type", 1), ("exit", 1), ("pwd", 1), ("cd", 1)]);
     let paths = env::var("PATH").unwrap();
+    let home = env::var("HOME").unwrap();
     let paths: Vec<&str> = paths.split(":").collect();
 
     loop {
@@ -42,7 +43,7 @@ fn main() {
                 }
             ),
             "pwd" => println!("{}", env::current_dir().unwrap().display().to_string()),
-            "cd" => match env::set_current_dir(command[1]) {
+            "cd" => match env::set_current_dir(command[1].replace("~", &home)) {
                 Ok(_) => (),
                 Err(_) => println!("cd: {}: No such file or directory", command[1]),
             },
